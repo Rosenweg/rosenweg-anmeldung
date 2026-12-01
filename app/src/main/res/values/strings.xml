@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Rosenweg Anmeldung</string>
+    <!-- Farbe des Anmeldeschirms wie der Grund des Logos: Bewohner rot (commons-rosenweg anmeldeschirm) -->
+    <string name="rosenweg_gruppe" translatable="false">bewohner</string>
+</resources>

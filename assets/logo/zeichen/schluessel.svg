@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <title>Schluessel (Rosenweg Anmeldung)</title>
+  <!-- eigene Zeichnung (Rosenweg), GPL-3.0-or-later: Griff mit Loch, kraeftiger Schaft, zwei Bartzaehne;
+       um 45 Grad gedreht, damit er in den Kreis der Plakette passt -->
+  <g transform="translate(2 -18) rotate(-45 200 200)">
+    <path fill-rule="evenodd" d="M22 200a80 80 0 1 0 160 0a80 80 0 1 0-160 0ZM70 200a32 32 0 1 1 64 0a32 32 0 1 1-64 0Z"/>
+    <rect x="150" y="176" width="200" height="48" rx="24"/>
+    <rect x="262" y="214" width="42" height="68" rx="16"/>
+    <rect x="316" y="214" width="34" height="50" rx="14"/>
+  </g>
+</svg>

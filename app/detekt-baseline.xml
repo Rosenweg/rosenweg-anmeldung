@@ -1,0 +1,80 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:Dienst.kt$Dienst$@Synchronized fun abmelden(erzwingen: Boolean): AbmeldeErgebnis</ID>
+    <ID>MagicNumber:AnmeldungProvider.kt$AnmeldungProvider$40</ID>
+    <ID>MagicNumber:Dienst.kt$Dienst$401</ID>
+    <ID>MagicNumber:GeraetDaActivity.kt$GeraetDaActivity$16</ID>
+    <ID>MagicNumber:GeraetDaActivity.kt$GeraetDaActivity$16f</ID>
+    <ID>MagicNumber:GeraetDaActivity.kt$GeraetDaActivity$22f</ID>
+    <ID>MagicNumber:GeraetDaActivity.kt$GeraetDaActivity$24</ID>
+    <ID>MagicNumber:HauptActivity.kt$HauptActivity$0.7f</ID>
+    <ID>MagicNumber:HauptActivity.kt$HauptActivity$12</ID>
+    <ID>MagicNumber:HauptActivity.kt$HauptActivity$13f</ID>
+    <ID>MagicNumber:HauptActivity.kt$HauptActivity$16f</ID>
+    <ID>MagicNumber:HauptActivity.kt$HauptActivity$18f</ID>
+    <ID>MagicNumber:HauptActivity.kt$HauptActivity$24</ID>
+    <ID>MagicNumber:HauptActivity.kt$HauptActivity$40</ID>
+    <ID>MagicNumber:HauptActivity.kt$HauptActivity$6</ID>
+    <ID>MagicNumber:HauptActivity.kt$HauptActivity$8</ID>
+    <ID>MagicNumber:HauptAndroid.kt$HauptAndroid$16</ID>
+    <ID>MagicNumber:ServerHttp.kt$ServerHttp$10</ID>
+    <ID>MagicNumber:ServerHttp.kt$ServerHttp$300</ID>
+    <ID>MagicNumber:ServerHttp.kt$ServerHttp$401</ID>
+    <ID>MagicNumber:ServerHttp.kt$ServerHttp$502</ID>
+    <ID>MagicNumber:ServerHttp.kt$ServerHttp$70</ID>
+    <ID>MagicNumber:Speicher.kt$NcSpeicherPrefs$128</ID>
+    <ID>MagicNumber:Speicher.kt$NcSpeicherPrefs$256</ID>
+    <ID>MagicNumber:Stilllegung.kt$Stilllegung$33</ID>
+    <ID>MaxLineLength:Attrappen.kt$FalscherServer$override fun nextcloudEinzelnWiderrufen(konto: NcKonto, appName: String)</ID>
+    <ID>MaxLineLength:Dienst.kt$Dienst$// Der Server war nicht erreichbar (erzwungen): die Passwoerter wenigstens direkt bei der Nextcloud widerrufen</ID>
+    <ID>MaxLineLength:Dienst.kt$Dienst$return mapOf("server" to k.server, "benutzer" to k.benutzer, "app_passwort" to k.appPasswort, "sitzung" to haupt.marke())</ID>
+    <ID>MaxLineLength:Dienst.kt$Dienst$try { server.kinderOhneElternBeenden() } catch (e: IOException) { netzFehlt = true } catch (e: ServerFehler) { /* egal */ }</ID>
+    <ID>MaxLineLength:Dienst.kt$Dienst$try { server.nextcloudAlleWiderrufen() } catch (e: IOException) { netzFehlt = true } catch (e: ServerFehler) { /* egal */ }</ID>
+    <ID>MaxLineLength:Dienst.kt$Dienst$try { server.zulassen(p) } catch (e: IOException) { netzFehlt = true } catch (e: ServerFehler) { /* egal */ }</ID>
+    <ID>MaxLineLength:DienstTest.kt$DienstTest$assertEquals("pw-ch.rosenweg4303.notes-2", dienst.nextcloudKonto("ch.rosenweg4303.notes", "Notizen")["app_passwort"])</ID>
+    <ID>MaxLineLength:HauptActivity.kt$HauptActivity$"Trotzdem abmelden? Sie verlieren dann spätestens nach 5 Minuten den Zugang; Nextcloud-Passwörter "</ID>
+    <ID>MaxLineLength:HauptActivity.kt$HauptActivity$.</ID>
+    <ID>MaxLineLength:HauptActivity.kt$HauptActivity$try { setImageDrawable(packageManager.getApplicationIcon(z.paket)) } catch (e: Exception) { /* ohne Symbol */ }</ID>
+    <ID>MaxLineLength:HauptActivity.kt$HauptActivity$z.zuletztMs != null -&gt; "zuletzt " + DateUtils.getRelativeTimeSpanString(z.zuletztMs, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS)</ID>
+    <ID>MaxLineLength:HauptAndroid.kt$HauptAndroid$/** [Haupt] auf der Anmeldung der Bibliothek ch.rosenweg4303:cloud (Karte/QR: [KartenSitzung], Konto: [RosenwegAnmeldung]). */</ID>
+    <ID>MaxLineLength:HauptAndroid.kt$HauptAndroid$return MessageDigest.getInstance("SHA-256").digest(roh.toByteArray()).joinToString("") { "%02x".format(it) }.take(16)</ID>
+    <ID>MaxLineLength:HauptAndroid.kt$HauptAndroid$val</ID>
+    <ID>MaxLineLength:HauptAndroid.kt$HauptAndroid$val kartenId = c.getSharedPreferences("rosenweg_anmeldung_karte", Context.MODE_PRIVATE).getString("sitzung", "") ?: ""</ID>
+    <ID>MaxLineLength:KleinteileTest.kt$AufruferTest$assertEquals("ch.rosenweg4303.salz", Aufrufer.eindeutig(listOf("ch.rosenweg4303.salz"), "ch.rosenweg4303.salz", ich))</ID>
+    <ID>MaxLineLength:ServerHttp.kt$ServerHttp$if (server != NEXTCLOUD || benutzer.isEmpty() || pw.isEmpty()) throw ServerFehler("Antwort der Anlage unvollstaendig", 502, "server")</ID>
+    <ID>MaxLineLength:ServerHttp.kt$ServerHttp$private val http = OkHttpClient.Builder().connectTimeout(10, TimeUnit.SECONDS).readTimeout(70, TimeUnit.SECONDS).build()</ID>
+    <ID>MaxLineLength:ServerHttp.kt$ServerHttp$throw ServerFehler(j.optString("error").ifEmpty { "Anlage antwortet nicht ($status)" }, status, j.optString("grund").ifEmpty { null })</ID>
+    <ID>MaxLineLength:ServerHttp.kt$ServerHttp$val zuletzt = try { Instant.parse(z.optString("last_used_at")).toEpochMilli() } catch (e: Exception) { null }</ID>
+    <ID>MaxLineLength:Stilllegung.kt$Stilllegung$const val MELDUNG = "Dieses Telefon wird von Rosenweg Gerät verwaltet. Rosenweg Anmeldung wird nicht gebraucht und kann entfernt werden."</ID>
+    <ID>MaxLineLength:Stilllegung.kt$Stilllegung$if (Build.VERSION.SDK_INT &gt;= 33 &amp;&amp; c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return</ID>
+    <ID>MaxLineLength:Stilllegung.kt$Stilllegung$nm.createNotificationChannel(NotificationChannel(KANAL, "Rosenweg Gerät", NotificationManager.IMPORTANCE_LOW))</ID>
+    <ID>MaxLineLength:Stilllegung.kt$Stilllegung$pm.setComponentEnabledSetting(ComponentName(c, k), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)</ID>
+    <ID>ReturnCount:Dienst.kt$Dienst$@Synchronized fun nextcloudKonto(paket: String, appName: String): Map&lt;String, Any?&gt;</ID>
+    <ID>ReturnCount:Dienst.kt$Dienst$@Synchronized fun zugangToken(paket: String): Map&lt;String, Any?&gt;</ID>
+    <ID>SwallowedException:AnmeldungProvider.kt$AnmeldungProvider$e: Exception</ID>
+    <ID>SwallowedException:Dienst.kt$Dienst$e: Exception</ID>
+    <ID>SwallowedException:Dienst.kt$Dienst$e: IOException</ID>
+    <ID>SwallowedException:Dienst.kt$Dienst$e: ServerFehler</ID>
+    <ID>SwallowedException:DienstTest.kt$DienstTest$e: java.io.IOException</ID>
+    <ID>SwallowedException:GeraetDaActivity.kt$GeraetDaActivity$e: Exception</ID>
+    <ID>SwallowedException:HauptActivity.kt$HauptActivity$e: Exception</ID>
+    <ID>SwallowedException:HauptActivity.kt$HauptActivity$e: IOException</ID>
+    <ID>SwallowedException:ServerHttp.kt$ServerHttp$e: Exception</ID>
+    <ID>SwallowedException:Stilllegung.kt$GeraetErkennung$e: Exception</ID>
+    <ID>SwallowedException:Stilllegung.kt$Stilllegung$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:AnmeldungProvider.kt$AnmeldungProvider$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:App.kt$App$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:Dienst.kt$Dienst$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:GeraetDaActivity.kt$GeraetDaActivity$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:HauptActivity.kt$HauptActivity$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:ServerHttp.kt$ServerHttp$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:Speicher.kt$NcSpeicherPrefs$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:Stilllegung.kt$GeraetErkennung$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:Stilllegung.kt$Stilllegung$e: Exception</ID>
+    <ID>TooManyFunctions:HauptActivity.kt$HauptActivity : Activity</ID>
+    <ID>TooManyFunctions:HauptAndroid.kt$HauptAndroid : Haupt</ID>
+    <ID>TooManyFunctions:ServerHttp.kt$ServerHttp : ServerApi</ID>
+  </CurrentIssues>
+</SmellBaseline>
