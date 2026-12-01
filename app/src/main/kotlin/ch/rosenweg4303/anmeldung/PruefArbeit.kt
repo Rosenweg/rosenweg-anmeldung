@@ -13,5 +13,17 @@ class PruefArbeit(c: Context, p: WorkerParameters) : Worker(c, p) {
 
     companion object {
         const val NAME = "geraet-pruefen"
+
+        /** Taegliche Pruefung einplanen (bleibt bestehen, falls schon geplant). */
+        fun planen(c: Context) {
+            try {
+                androidx.work.WorkManager.getInstance(c).enqueueUniquePeriodicWork(
+                    NAME, androidx.work.ExistingPeriodicWorkPolicy.KEEP,
+                    androidx.work.PeriodicWorkRequestBuilder<PruefArbeit>(1, java.util.concurrent.TimeUnit.DAYS).build(),
+                )
+            } catch (e: Exception) {
+                android.util.Log.w("Anmeldung", "Pruefung planen: ${e.javaClass.simpleName}")
+            }
+        }
     }
 }

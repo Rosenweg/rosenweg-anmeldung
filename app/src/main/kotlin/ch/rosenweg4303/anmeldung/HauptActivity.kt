@@ -187,7 +187,14 @@ class HauptActivity : Activity() {
                         .setPositiveButton("Trotzdem abmelden") { _, _ -> abmelden(true) }
                         .setNegativeButton("Abbrechen", null).show()
                 } else {
-                    Toast.makeText(this, "Abgemeldet", Toast.LENGTH_SHORT).show()
+                    if (erg == Dienst.AbmeldeErgebnis.UNVOLLSTAENDIG) {
+                        AlertDialog.Builder(this)
+                            .setMessage("Abgemeldet, aber nicht alles ist widerrufen: Nextcloud-Passwörter dieses Handys " +
+                                "sind noch gültig. Bitte auf rosenweg4303.ch/smartphones widerrufen.")
+                            .setPositiveButton("OK", null).show()
+                    } else {
+                        Toast.makeText(this, "Abgemeldet", Toast.LENGTH_SHORT).show()
+                    }
                     schirmGezeigt = false
                     onResume()
                 }

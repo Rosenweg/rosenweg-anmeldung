@@ -35,8 +35,8 @@ interface ServerApi {
     /** POST /api/telefon/privat/nextcloud/widerrufen: alle App-Passwoerter dieses Handys. */
     fun nextcloudAlleWiderrufen()
 
-    /** Das App-Passwort selbst bei der Nextcloud widerrufen (OCS, Fehler sind egal). */
-    fun nextcloudEinzelnWiderrufen(konto: NcKonto, appName: String)
+    /** Das App-Passwort selbst bei der Nextcloud widerrufen (OCS). true = widerrufen (oder schon ungueltig). */
+    fun nextcloudEinzelnWiderrufen(konto: NcKonto, appName: String): Boolean
 
     /**
      * Anmeldung mit dem Rosenweg-Konto (ohne Eltern-Zeile am Server): die abgeleiteten Zugaenge

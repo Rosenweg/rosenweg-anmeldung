@@ -86,6 +86,16 @@ class GeraetErkennungTest {
     }
 
     @Test
+    fun nurGleicheSignaturZaehlt() {
+        // Eine fremde App mit dem Paketnamen oder der Authority von Geraet loest nichts aus
+        assertTrue(GeraetErkennung.gleicheSignatur(android.content.pm.PackageManager.SIGNATURE_MATCH))
+        assertFalse(GeraetErkennung.gleicheSignatur(android.content.pm.PackageManager.SIGNATURE_NO_MATCH))
+        assertFalse(GeraetErkennung.gleicheSignatur(android.content.pm.PackageManager.SIGNATURE_UNKNOWN_PACKAGE))
+        assertFalse(GeraetErkennung.gleicheSignatur(android.content.pm.PackageManager.SIGNATURE_NEITHER_SIGNED))
+        assertFalse(GeraetErkennung.gleicheSignatur(android.content.pm.PackageManager.SIGNATURE_FIRST_NOT_SIGNED))
+    }
+
+    @Test
     fun nichtsDaIstKeinTreffer() {
         // auch ein Handy mit Firmen-MDM (isDeviceManaged) ist ohne Provider/Paket kein Treffer
         assertFalse(GeraetErkennung.erkannt(providerDa = false, paketDa = false))

@@ -24,7 +24,14 @@ class Dienst(
     private var kinderMarke: String? = null
 
     /** Ergebnis von [abmelden]. */
-    enum class AbmeldeErgebnis { FERTIG, NETZ_FEHLT }
+    enum class AbmeldeErgebnis {
+        /** Alles widerrufen, abgemeldet. */
+        FERTIG,
+        /** Widerruf nicht vollstaendig, nicht erzwungen: nichts Lokales geaendert, die Person wird gefragt. */
+        NETZ_FEHLT,
+        /** Erzwungen abgemeldet, aber Nextcloud-Passwoerter konnten nicht widerrufen werden (Portal). */
+        UNVOLLSTAENDIG,
+    }
 
     // ─── Vorbedingungen ─────────────────────────────────────────────────────
 
@@ -157,28 +164,30 @@ class Dienst(
     /**
      * Alles widerrufen und abmelden: Sperren aufheben (sie gehoeren zur Anmeldung), alle
      * Nextcloud-Passwoerter dieses Handys, bei der Anmeldung mit dem Rosenweg-Konto die Kind-Tokens;
-     * dann lokal und am Server (Kaskade auf die Kinder). Gibt es dafuer keine Verbindung und ist
-     * [erzwingen] nicht gesetzt, geschieht nichts und die Person wird gefragt ([AbmeldeErgebnis.NETZ_FEHLT]).
+     * dann lokal und am Server (Kaskade auf die Kinder). Jeder Fehler eines Schritts (Netz ODER
+     * Antwort des Servers) zaehlt als nicht widerrufen. Scheitert der Server-Widerruf der
+     * Nextcloud-Passwoerter, wird jedes einzeln bei der Nextcloud widerrufen; was auch so
+     * uebrig bleibt, wird nie still vergessen: ohne [erzwingen] geschieht nichts Lokales
+     * ([AbmeldeErgebnis.NETZ_FEHLT], die Person wird gefragt), mit [erzwingen] meldet das Ergebnis
+     * [AbmeldeErgebnis.UNVOLLSTAENDIG], damit die Person es erfaehrt.
      * Die Daten der Apps (Galerie-Cache, Dateien) bleiben auf dem Handy: privates Handy (Entscheid 13).
      */
     @Synchronized
     fun abmelden(erzwingen: Boolean): AbmeldeErgebnis {
-        var netzFehlt = false
+        var offen = false      // ein Schritt am Server ging nicht durch
+        var ncRest = false     // Nextcloud-Passwoerter, die nicht widerrufen werden konnten
         if (haupt.angemeldet()) {
-            for (p in entzogen.alle()) {
-                try { server.zulassen(p) } catch (e: IOException) { netzFehlt = true } catch (e: ServerFehler) { /* egal */ }
+            for (p in entzogen.alle()) offen = !schritt { server.zulassen(p) } || offen
+            val ncAlle = schritt { server.nextcloudAlleWiderrufen() }
+            if (!ncAlle) {
+                // Server-Widerruf gescheitert: jedes Passwort direkt bei der Nextcloud widerrufen
+                for ((paket, k) in nc.alle()) {
+                    if (server.nextcloudEinzelnWiderrufen(k, "Rosenweg")) nc.entfernen(paket) else ncRest = true
+                }
+                offen = true
             }
-            try { server.nextcloudAlleWiderrufen() } catch (e: IOException) { netzFehlt = true } catch (e: ServerFehler) { /* egal */ }
-            if (!haupt.mitSitzung()) {
-                try { server.kinderOhneElternBeenden() } catch (e: IOException) { netzFehlt = true } catch (e: ServerFehler) { /* egal */ }
-            }
-            if (netzFehlt && !erzwingen) return AbmeldeErgebnis.NETZ_FEHLT
-        }
-        if (netzFehlt) {
-            // Der Server war nicht erreichbar (erzwungen): die Passwoerter wenigstens direkt bei der Nextcloud widerrufen
-            for ((_, k) in nc.alle()) {
-                try { server.nextcloudEinzelnWiderrufen(k, "Rosenweg") } catch (e: Exception) { /* egal */ }
-            }
+            if (!haupt.mitSitzung()) offen = !schritt { server.kinderOhneElternBeenden() } || offen
+            if ((offen || ncRest) && !erzwingen) return AbmeldeErgebnis.NETZ_FEHLT
         }
         nc.leeren()
         nc.besitzerSetzen(null)
@@ -186,6 +195,16 @@ class Dienst(
         kinder.leeren()
         haupt.abmelden()
         haupt.markeWechseln()
-        return AbmeldeErgebnis.FERTIG
+        return if (ncRest) AbmeldeErgebnis.UNVOLLSTAENDIG else AbmeldeErgebnis.FERTIG
+    }
+
+    /** Schritt am Server; false bei jedem Fehler (Netz oder Antwort des Servers). */
+    private inline fun schritt(tun: () -> Unit): Boolean = try {
+        tun()
+        true
+    } catch (e: IOException) {
+        false
+    } catch (e: ServerFehler) {
+        false
     }
 }

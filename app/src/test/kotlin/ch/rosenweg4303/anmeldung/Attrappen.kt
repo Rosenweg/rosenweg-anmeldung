@@ -32,6 +32,11 @@ class FalscherServer : ServerApi {
     var jetzt = 1_000_000L
     var laufzeitMs = 300_000L
     var zuletzt: Map<String, Long> = emptyMap()
+    /** Nur der Sammel-Widerruf der Nextcloud-Passwoerter scheitert (Serverfehler) */
+    var alleFehler: ServerFehler? = null
+    /** Nur das Beenden der Kind-Tokens (Konto-Anmeldung) scheitert */
+    var kinderFehler: ServerFehler? = null
+    var einzelnOk = true
 
     private fun pruefe() {
         if (netz) throw IOException("kein Netz")
@@ -50,9 +55,12 @@ class FalscherServer : ServerApi {
 
     override fun entziehen(paket: String) { protokoll += "entziehen $paket"; pruefe() }
     override fun zulassen(paket: String) { protokoll += "zulassen $paket"; pruefe() }
-    override fun nextcloudAlleWiderrufen() { protokoll += "nc-alle-widerrufen"; pruefe() }
-    override fun nextcloudEinzelnWiderrufen(konto: NcKonto, appName: String) { protokoll += "nc-einzeln ${konto.appPasswort}" }
-    override fun kinderOhneElternBeenden() { protokoll += "kinder-beenden"; pruefe() }
+    override fun nextcloudAlleWiderrufen() { protokoll += "nc-alle-widerrufen"; pruefe(); alleFehler?.let { throw it } }
+    override fun nextcloudEinzelnWiderrufen(konto: NcKonto, appName: String): Boolean {
+        protokoll += "nc-einzeln ${konto.appPasswort}"
+        return einzelnOk
+    }
+    override fun kinderOhneElternBeenden() { protokoll += "kinder-beenden"; pruefe(); kinderFehler?.let { throw it } }
     override fun zuletztBenutzt(): Map<String, Long> { pruefe(); return zuletzt }
 }
 

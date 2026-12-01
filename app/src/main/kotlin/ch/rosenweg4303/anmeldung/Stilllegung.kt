@@ -18,18 +18,27 @@ import java.util.concurrent.atomic.AtomicBoolean
 /**
  * Rosenweg Geraet erkennen (Plan "Rosenweg Anmeldung", 2.5): auf einem geteilten Telefon haelt Geraet
  * alle Zugaenge, diese App darf dort nichts anbieten. Erkannt wird am Provider
- * ch.rosenweg4303.telefon.anlage oder am Paket ch.rosenweg4303.telefon. Ein Handy mit Firmen-MDM
- * ([DevicePolicyManager.isDeviceManaged]) allein ist KEIN Treffer (Fehlalarm).
+ * ch.rosenweg4303.telefon.anlage oder am Paket ch.rosenweg4303.telefon - aber NUR, wenn das Paket
+ * (bzw. das Paket, dem der Provider gehoert) dieselbe Signatur hat wie diese App. Sonst koennte
+ * jede beliebige App mit diesem Namen oder dieser Authority die Begleit-App stilllegen. Ein Handy
+ * mit Firmen-MDM ([DevicePolicyManager.isDeviceManaged]) allein ist KEIN Treffer (Fehlalarm).
  */
 object GeraetErkennung {
     const val AUTHORITY = "ch.rosenweg4303.telefon.anlage"
 
     fun erkannt(providerDa: Boolean, paketDa: Boolean) = providerDa || paketDa
 
+    /** Ergebnis von [PackageManager.checkSignatures]: nur ein Treffer zaehlt (nicht installiert = nein). */
+    fun gleicheSignatur(code: Int) = code == PackageManager.SIGNATURE_MATCH
+
     fun erkannt(c: Context): Boolean {
         val pm = c.packageManager
-        val provider = try { pm.resolveContentProvider(AUTHORITY, 0) != null } catch (e: Exception) { false }
-        val paket = try { pm.getPackageInfo(Aufrufer.GERAET, 0); true } catch (e: Exception) { false }
+        val provider = try {
+            pm.resolveContentProvider(AUTHORITY, 0)?.packageName?.let { gleicheSignatur(pm.checkSignatures(c.packageName, it)) } ?: false
+        } catch (e: Exception) {
+            false
+        }
+        val paket = try { gleicheSignatur(pm.checkSignatures(c.packageName, Aufrufer.GERAET)) } catch (e: Exception) { false }
         return erkannt(provider, paket)
     }
 }
@@ -53,8 +62,8 @@ object Stilllegung {
 
     private fun prefs(c: Context) = c.applicationContext.getSharedPreferences("anmeldung_still", Context.MODE_PRIVATE)
 
-    /** Merker: einmal erkannt, bleibt (die Komponenten sind dann aus). */
-    fun geraetDa(c: Context): Boolean = prefs(c).getBoolean("erkannt", false) || GeraetErkennung.erkannt(c)
+    /** Rosenweg Geraet (mit Rosenweg-Signatur) ist jetzt da. Immer frisch geprueft, nichts bleibt kleben. */
+    fun geraetDa(c: Context): Boolean = GeraetErkennung.erkannt(c)
 
     /**
      * Pruefen und, falls Geraet da ist, stilllegen (im Hintergrund, kehrt sofort zurueck; mit
@@ -64,8 +73,12 @@ object Stilllegung {
     @JvmOverloads
     fun pruefen(c: Context, synchron: Boolean = false): Boolean {
         val ctx = c.applicationContext
-        if (!geraetDa(ctx)) return false
-        prefs(ctx).edit().putBoolean("erkannt", true).apply()
+        if (!geraetDa(ctx)) {
+            // Geraet ist (nicht mehr) da oder die Erkennung war falsch: wieder einschalten
+            if (prefs(ctx).getBoolean("erkannt", false) || prefs(ctx).getBoolean("aufgeraeumt", false)) wiederEinschalten(ctx)
+            return false
+        }
+        prefs(ctx).edit().putBoolean("erkannt", true).apply()   // erst nach bestandener Signaturpruefung
         if (!prefs(ctx).getBoolean("aufgeraeumt", false) && laeuft.compareAndSet(false, true)) {
             val arbeit = Runnable { try { aufraeumen(ctx) } finally { laeuft.set(false) } }
             if (synchron) arbeit.run() else Thread(arbeit, "anmeldung-stilllegen").start()
@@ -87,8 +100,19 @@ object Stilllegung {
         prefs(c).edit().putBoolean("aufgeraeumt", true).apply()
     }
 
+    /** Komponenten wieder einschalten, Merker loeschen, Tagespruefung neu planen. */
+    private fun wiederEinschalten(c: Context) {
+        Log.i(TAG, "Rosenweg Geraet nicht (mehr) da: schalte mich wieder ein")
+        schalten(c, PackageManager.COMPONENT_ENABLED_STATE_DEFAULT)
+        prefs(c).edit().remove("erkannt").remove("aufgeraeumt").apply()
+        try { c.getSystemService(NotificationManager::class.java)?.cancel(1) } catch (e: Exception) { /* egal */ }
+        PruefArbeit.planen(c)
+    }
+
     /** Provider, Oberflaeche und Ruecksprung ausschalten (ohne die App zu beenden). */
-    fun abschalten(c: Context) {
+    fun abschalten(c: Context) = schalten(c, PackageManager.COMPONENT_ENABLED_STATE_DISABLED)
+
+    private fun schalten(c: Context, zustand: Int) {
         val pm = c.packageManager
         val komponenten = listOf(
             AnmeldungProvider::class.java, HauptActivity::class.java,
@@ -96,7 +120,7 @@ object Stilllegung {
         )
         for (k in komponenten) {
             try {
-                pm.setComponentEnabledSetting(ComponentName(c, k), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
+                pm.setComponentEnabledSetting(ComponentName(c, k), zustand, PackageManager.DONT_KILL_APP)
             } catch (e: Exception) {
                 Log.w(TAG, "${k.simpleName}: ${e.javaClass.simpleName}")
             }

@@ -243,12 +243,52 @@ class DienstTest {
         server.netz = true
         assertEquals(Dienst.AbmeldeErgebnis.NETZ_FEHLT, dienst.abmelden(false))
         assertEquals(0, haupt.abgemeldet)
-        assertEquals(1, nc.alle().size)
-        // erzwungen: lokal abmelden, Passwort wenigstens direkt bei der Nextcloud widerrufen
-        assertEquals(Dienst.AbmeldeErgebnis.FERTIG, dienst.abmelden(true))
-        assertEquals(1, haupt.abgemeldet)
+        // das Passwort wurde wenigstens direkt bei der Nextcloud widerrufen und ist damit weg
         assertTrue(server.protokoll.any { it.startsWith("nc-einzeln") })
         assertTrue(nc.alle().isEmpty())
+        // erzwungen: lokal abmelden
+        assertEquals(Dienst.AbmeldeErgebnis.FERTIG, dienst.abmelden(true))
+        assertEquals(1, haupt.abgemeldet)
+        assertTrue(nc.alle().isEmpty())
+    }
+
+    @Test
+    fun abmeldenServerFehlerWiderruftPasswoerterEinzeln() {
+        dienst.nextcloudKonto(galerie, "Galerie")
+        dienst.nextcloudKonto(salz, "Salz")
+        server.alleFehler = ServerFehler("Widerruf fehlgeschlagen", 502)
+        // Serverfehler ist kein Erfolg, aber jedes Passwort wird direkt bei der Nextcloud widerrufen
+        assertEquals(Dienst.AbmeldeErgebnis.NETZ_FEHLT, dienst.abmelden(false))
+        assertTrue(server.protokoll.any { it.startsWith("nc-einzeln") })
+        // schon widerrufene Passwoerter sind aus dem Speicher
+        assertTrue(nc.alle().isEmpty())
+        assertEquals(0, haupt.abgemeldet)   // die Person wird gefragt statt Erfolg zu melden
+        assertEquals(Dienst.AbmeldeErgebnis.FERTIG, dienst.abmelden(true))
+        assertEquals(1, haupt.abgemeldet)
+    }
+
+    @Test
+    fun abmeldenPasswortNichtWiderrufbarBleibtImSpeicher() {
+        dienst.nextcloudKonto(galerie, "Galerie")
+        server.alleFehler = ServerFehler("Widerruf fehlgeschlagen", 502)
+        server.einzelnOk = false
+        assertEquals(Dienst.AbmeldeErgebnis.NETZ_FEHLT, dienst.abmelden(false))
+        assertEquals(1, nc.alle().size)   // nicht vergessen
+        assertEquals(0, haupt.abgemeldet)
+        // erzwungen: abgemeldet, aber ehrlich "unvollstaendig"
+        assertEquals(Dienst.AbmeldeErgebnis.UNVOLLSTAENDIG, dienst.abmelden(true))
+        assertEquals(1, haupt.abgemeldet)
+    }
+
+    @Test
+    fun abmeldenServerFehlerBeimZulassenOderKinderIstNichtErfolg() {
+        dienst.entziehen(salz, "Salz")
+        server.fehler = null
+        server.kinderFehler = ServerFehler("kaputt", 500)
+        haupt.mitSitz = false
+        assertEquals(Dienst.AbmeldeErgebnis.NETZ_FEHLT, dienst.abmelden(false))
+        assertEquals(0, haupt.abgemeldet)
+        assertEquals(Dienst.AbmeldeErgebnis.FERTIG, dienst.abmelden(true))
     }
 
     // ─── Liste ──────────────────────────────────────────────────────────────

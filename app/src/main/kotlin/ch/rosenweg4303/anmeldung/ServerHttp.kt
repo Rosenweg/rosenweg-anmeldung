@@ -2,10 +2,9 @@ package ch.rosenweg4303.anmeldung
 
 import android.content.Context
 import android.os.Build
-import ch.rosenweg4303.cloud.Konto
 import ch.rosenweg4303.cloud.KartenSitzung
 import ch.rosenweg4303.cloud.RosenwegAnmeldung
-import ch.rosenweg4303.cloud.WebDav
+import okhttp3.Credentials
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -88,12 +87,14 @@ class ServerHttp(context: Context, private val haupt: HauptAndroid) : ServerApi 
         pruefen(s, j)
     }
 
-    override fun nextcloudEinzelnWiderrufen(konto: NcKonto, appName: String) {
-        try {
-            WebDav(Konto(konto.server, konto.benutzer, konto.appPasswort), appName).appPasswortWiderrufen()
-        } catch (e: Exception) {
-            // egal: der Server-Widerruf nach Praefix beim Abmelden erwischt es ohnehin
-        }
+    override fun nextcloudEinzelnWiderrufen(konto: NcKonto, appName: String): Boolean = try {
+        // OCS: das App-Passwort loescht sich selbst. 401 = schon ungueltig = erledigt.
+        val rq = Request.Builder().url("${konto.server}/ocs/v2.php/core/apppassword")
+            .header("Authorization", Credentials.basic(konto.benutzer, konto.appPasswort))
+            .header("OCS-APIRequest", "true").delete().build()
+        http.newCall(rq).execute().use { it.code in 200..299 || it.code == 401 }
+    } catch (e: IOException) {
+        false
     }
 
     /** Aktive Kind-Zeilen der Person: (App, letzte Benutzung, Eltern-Id). */
