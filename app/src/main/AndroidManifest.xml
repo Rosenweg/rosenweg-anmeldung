@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Rueckfall: Deinstallations-Rueckfrage, wenn Rosenweg Geraet da ist (Plan 2.5, Schicht 3) -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Berechtigung der Schnittstelle (Provider und Broadcasts): nur Apps mit dem Rosenweg-Schluessel.
+         Die Rosenweg-Apps erhalten sie mit <uses-permission> (commons-rosenweg cloud). Eigene statt
+         ch.rosenweg4303.permission.ANLAGE von Rosenweg Geraet: zwei Apps, die dieselbe Berechtigung
+         deklarieren, sind auf Android 8 bis 15 nicht getestet (Plan, Entscheid 5). -->
+    <permission
+        android:name="ch.rosenweg4303.permission.ANMELDUNG"
+        android:protectionLevel="signature" />
+
+    <!-- Rosenweg Geraet erkennen (Provider siehe Bibliothek cloud) -->
+    <queries>
+        <package android:name="ch.rosenweg4303.telefon" />
+        <provider android:authorities="ch.rosenweg4303.telefon.anlage" />
+    </queries>
+
+    <application
+        android:name=".App"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/RosenwegCloud.Anmelden">
+
+        <activity
+            android:name=".HauptActivity"
+            android:exported="true"
+            android:launchMode="singleTop">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Rueckfall auf Handys mit Rosenweg Geraet: Meldung und Deinstallations-Rueckfrage.
+             Bleibt an, wenn sich die App sonst stilllegt (Stilllegung.kt). -->
+        <activity
+            android:name=".GeraetDaActivity"
+            android:exported="false"
+            android:launchMode="singleTop" />
+
+        <!-- Schnittstelle fuer die Rosenweg-Apps (Aufrufer: Berechtigung, Signatur, Paket) -->
+        <provider
+            android:name=".AnmeldungProvider"
+            android:authorities="ch.rosenweg4303.anmeldung.zugang"
+            android:exported="true"
+            android:permission="ch.rosenweg4303.permission.ANMELDUNG" />
+
+        <!-- Start, App-Update und Installation von Rosenweg Geraet: sich ggf. stilllegen -->
+        <receiver
+            android:name=".StartEmpfaenger"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.PACKAGE_ADDED" />
+                <data android:scheme="package" android:ssp="ch.rosenweg4303.telefon" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
