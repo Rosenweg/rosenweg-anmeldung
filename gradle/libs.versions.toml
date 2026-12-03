@@ -1,7 +1,7 @@
 [versions]
 #Detekt
 detekt = "1.23.8"
-detektCompose = "0.4.28"
+detektCompose = "0.6.8"
 #Rosenweg (commons-rosenweg)
 rosenwegCloud = "0.14.0"
 #AndroidX
