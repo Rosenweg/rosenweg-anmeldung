@@ -7,7 +7,7 @@ rosenwegCloud = "0.14.0"
 #AndroidX
 androidx-work = "2.12.0"
 #Gradle
-gradlePlugins-agp = "9.4.1"
+gradlePlugins-agp = "9.5.3"
 #build
 app-build-compileSDKVersion = "36"
 app-build-targetSDK = "36"
