@@ -52,12 +52,10 @@ naming:
     ignoreAnnotated: ["Composable", "Preview"]
     functionPattern: "[a-z][A-Za-z0-9]*"
 
-Compose: # io.nlopez.compose.rules
-  ComposableParametersOrdering:
+Compose: # io.nlopez.compose.rules (ab 0.5 umbenannte Regeln)
+  ComposableParamOrder:
     active: true
-  ModifierDefaultValue:
+  ModifierWithoutDefault:
     active: true
-  MissingModifierDefaultValue:
-    active: true
-  PublicComposablePreview:
+  PreviewPublic:
     active: true
