@@ -8,6 +8,14 @@ object Aufrufer {
     /** Rosenweg Geraet selbst: hat seinen eigenen Provider und nutzt diese App nie. */
     const val GERAET = "ch.rosenweg4303.telefon"
 
+    /**
+     * Kennungen, an denen "Apps auf diesem Handy" die Rosenweg-Apps erkennt (Broadcast-Aktionen,
+     * im Manifest unter <queries>). Zuerst "ist Rosenweg-App" aus cloud (ab 0.15.3, auch in den
+     * Play-Fassungen ohne Updater), dann als Rueckfall die Kennung des Updaters (ab 0.1.8) fuer
+     * Apps mit aelterem cloud.
+     */
+    val KENNUNGEN = listOf("ch.rosenweg4303.IST_ROSENWEG_APP", "ch.rosenweg4303.ROSENWEG_APP")
+
     /** Darf [paket] Zugaenge verlangen? Nicht diese App selbst, nicht Rosenweg Geraet. */
     fun erlaubt(paket: String?, eigenes: String): Boolean =
         paket != null && paket != eigenes && paket != GERAET && PAKET.matches(paket)

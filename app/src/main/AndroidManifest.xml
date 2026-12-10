@@ -18,8 +18,12 @@
     <queries>
         <package android:name="ch.rosenweg4303.telefon" />
         <provider android:authorities="ch.rosenweg4303.telefon.anlage" />
-        <!-- Rosenweg-Apps an ihrer Kennung erkennen (HauptActivity.installierteApps). Kam bisher nur
-             ueber den Updater, der in der Play-Fassung fehlt -->
+        <!-- Rosenweg-Apps an ihrer Kennung erkennen (HauptActivity.installierteApps):
+             IST_ROSENWEG_APP bringt cloud ab 0.15.3 mit, auch in Play-Fassungen ohne Updater.
+             ROSENWEG_APP (Kennung des Updaters) bleibt als Rueckfall fuer Apps mit aelterem cloud. -->
+        <intent>
+            <action android:name="ch.rosenweg4303.IST_ROSENWEG_APP" />
+        </intent>
         <intent>
             <action android:name="ch.rosenweg4303.ROSENWEG_APP" />
         </intent>

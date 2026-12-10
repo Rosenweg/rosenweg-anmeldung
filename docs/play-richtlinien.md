@@ -16,8 +16,8 @@ endet der Job mit einer Warnung, das AAB liegt als Artefakt `rosenweg-anmeldung-
 - `BuildConfig.ROSENWEG_PLAY` ist `true`.
 
 Dafür ist `cloud` von 0.14.0 auf 0.15.2 gehoben (ab 0.15.2 ruft cloud den Updater nur per Name auf),
-und die App fragt die Kennung `ch.rosenweg4303.ROSENWEG_APP` selbst ab (`<queries>`), statt sie vom
-Updater zu erben.
+und die App fragt die Kennungen selbst ab (`<queries>`), statt sie vom Updater zu erben (siehe
+„Apps auf diesem Handy“ unten).
 
 ## Angaben in der Play Console (Richtlinien → App-Inhalte)
 
@@ -34,9 +34,14 @@ Der Provider ist mit der Signatur-Berechtigung `ch.rosenweg4303.permission.ANMEL
 geht mit den anderen Apps nur, wenn alle denselben Schlüssel tragen: Bei *Play App Signing* den
 Rosenweg-Schlüssel hochladen (PEPK), nicht den Google-Schlüssel.
 
-## Offen
+## Apps auf diesem Handy
 
-- „Apps auf diesem Handy“ erkennt die anderen Rosenweg-Apps an der Kennung `ROSENWEG_APP`, die der
-  Updater mitbringt. Den Play-Fassungen der anderen Apps fehlt der Updater, also erscheinen sie nicht
-  in der Liste (der Provider selbst geht weiter). Lösung wäre eine eigene Kennung in `cloud`, die das
-  APK-Update nicht auslöst: Entscheid nötig.
+Die Liste erkennt die anderen Rosenweg-Apps an ihrer Kennung (`Aufrufer.KENNUNGEN`):
+
+| Kennung | kommt aus | heisst |
+|---|---|---|
+| `ch.rosenweg4303.IST_ROSENWEG_APP` | `cloud` ab 0.15.3 | ist Rosenweg-App, auch Play-Fassungen ohne Updater |
+| `ch.rosenweg4303.ROSENWEG_APP` | `updater` ab 0.1.8 | hat den Rosenweg Updater; Rückfall für Apps mit älterem `cloud` |
+
+Die Kennung aus `cloud` löst nichts aus (kein Update, keine Installation). Play-Fassungen anderer
+Apps erscheinen in der Liste, sobald sie mit `cloud` 0.15.3 oder neuer gebaut sind.
