@@ -17,7 +17,6 @@ import android.widget.TextView
 import android.widget.Toast
 import ch.rosenweg4303.cloud.Rand
 import ch.rosenweg4303.cloud.RosenwegAnmeldeSchirm
-import ch.rosenweg4303.updater.RosenwegUpdater
 import java.io.IOException
 
 /**
@@ -92,7 +91,8 @@ class HauptActivity : Activity() {
         liste.addView(text("Wird geladen …"))
         inhalt.addView(liste)
         inhalt.addView(knopf("Abmelden") { abmeldenFragen() })
-        inhalt.addView(knopf("Nach Updates suchen") { RosenwegUpdater.jetztPruefen(this) })
+        // Play-Fassung: kein Updater (UpdaterBruecke), Google Play aktualisiert
+        if (UpdaterBruecke.VORHANDEN) inhalt.addView(knopf("Nach Updates suchen") { UpdaterBruecke.jetztPruefen(this) })
         ladeListe(liste)
     }
 

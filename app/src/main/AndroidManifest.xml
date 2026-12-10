@@ -18,6 +18,11 @@
     <queries>
         <package android:name="ch.rosenweg4303.telefon" />
         <provider android:authorities="ch.rosenweg4303.telefon.anlage" />
+        <!-- Rosenweg-Apps an ihrer Kennung erkennen (HauptActivity.installierteApps). Kam bisher nur
+             ueber den Updater, der in der Play-Fassung fehlt -->
+        <intent>
+            <action android:name="ch.rosenweg4303.ROSENWEG_APP" />
+        </intent>
     </queries>
 
     <application

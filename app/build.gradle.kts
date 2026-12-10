@@ -21,6 +21,11 @@ fun hasSigningVars(): Boolean {
             && providers.environmentVariable("SIGNING_STORE_PASSWORD").orNull != null
 }
 
+// Play-Fassung (Rosenweg/Website android-release.yml mit play_argumente -ProsenwegPlay=true, AAB):
+// ohne Rosenweg Updater, Apps aus Google Play duerfen sich nicht selbst installieren. Siehe
+// src/play/AndroidManifest.xml und docs/play-richtlinien.md.
+val rosenwegPlay = findProperty("rosenwegPlay")?.toString() == "true"
+
 base {
     val versionCode = project.property("VERSION_CODE").toString().toInt()
     archivesName = "anmeldung-$versionCode"
@@ -36,6 +41,7 @@ android {
         targetSdk = project.libs.versions.app.build.targetSDK.get().toInt()
         versionName = project.property("VERSION_NAME").toString()
         versionCode = project.property("VERSION_CODE").toString().toInt()
+        buildConfigField("boolean", "ROSENWEG_PLAY", rosenwegPlay.toString())
     }
 
     signingConfigs {
@@ -79,6 +85,9 @@ android {
 
     sourceSets {
         getByName("main").java.directories.add("src/main/kotlin")
+        // UpdaterBruecke: APK ruft den Rosenweg Updater, Play-Fassung tut nichts
+        getByName("main").java.directories.add(if (rosenwegPlay) "src/play/kotlin" else "src/apk/kotlin")
+        if (rosenwegPlay) getByName("release").manifest.srcFile("src/play/AndroidManifest.xml")
         getByName("test").java.directories.add("src/test/kotlin")
     }
 
@@ -109,6 +118,12 @@ detekt {
     config.setFrom("$rootDir/detekt.yml")
     buildUponDefaultConfig = true
     allRules = false
+}
+
+// Play-Fassung: Modul ch.rosenweg4303:updater (kommt mit cloud) ganz weglassen; cloud ruft ihn seit
+// 0.15.2 nur per Name auf
+if (rosenwegPlay) {
+    configurations.configureEach { exclude(group = "ch.rosenweg4303", module = "updater") }
 }
 
 dependencies {
