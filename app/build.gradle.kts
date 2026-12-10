@@ -86,7 +86,9 @@ android {
     sourceSets {
         getByName("main").java.directories.add("src/main/kotlin")
         // UpdaterBruecke: APK ruft den Rosenweg Updater, Play-Fassung tut nichts
-        getByName("main").java.directories.add(if (rosenwegPlay) "src/play/kotlin" else "src/apk/kotlin")
+        // kotlin statt java: mit dem eingebauten Kotlin von AGP 9 uebersetzt Kotlin nur seine eigenen
+        // Ordner (src/main/kotlin ist Standard), java.directories reicht fuer .kt nicht
+        getByName("main").kotlin.directories.add(if (rosenwegPlay) "src/play/kotlin" else "src/apk/kotlin")
         if (rosenwegPlay) getByName("release").manifest.srcFile("src/play/AndroidManifest.xml")
         getByName("test").java.directories.add("src/test/kotlin")
     }
