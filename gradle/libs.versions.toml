@@ -3,7 +3,7 @@
 detekt = "1.23.8"
 detektCompose = "0.6.10"
 #Rosenweg (commons-rosenweg)
-rosenwegCloud = "0.15.2"
+rosenwegCloud = "0.15.3"
 #AndroidX
 androidx-work = "2.12.0"
 #Gradle
