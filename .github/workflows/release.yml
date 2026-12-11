@@ -4,6 +4,8 @@
 # ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD),
 # Signatur pruefen, Release v<VERSION_NAME> anlegen und apps.yml starten (-> /apps).
 # Ohne Secrets endet der Lauf gruen mit Hinweis. Von Hand: gh workflow run release.yml
+# Dazu ein AAB fuer Google Play (play: true): -ProsenwegPlay=true, Upload als Entwurf in "internal", sobald
+# die App in der Play Console besteht (Org-Secret PLAY_DIENSTKONTO_JSON); sonst nur Warnung + Artefakt.
 # Mehr: Rosenweg/Website, .github/workflows/android-release.yml
 name: Release
 
@@ -25,6 +27,11 @@ jobs:
     uses: Rosenweg/Website/.github/workflows/android-release.yml@main
     with:
       paket: ch.rosenweg4303.anmeldung
+      # Google Play: AAB ohne Rosenweg Updater (-ProsenwegPlay=true, eigener Gradle-Lauf) als Entwurf in internal
+      play: true
+      play_aufgabe: ':app:bundleRelease'
+      play_ordner: app/build/outputs/bundle/release
+      play_argumente: '-ProsenwegPlay=true'
       # keine Flavors (anders als die Fossify-Forks)
       aufgabe: ':app:assembleRelease'
       apk_ordner: app/build/outputs/apk/release

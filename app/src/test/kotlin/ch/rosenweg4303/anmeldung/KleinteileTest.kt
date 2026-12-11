@@ -43,6 +43,18 @@ class AufruferTest {
         assertNull(Aufrufer.eindeutig(null, "ch.rosenweg4303.salz", ich))
         assertNull(Aufrufer.eindeutig(emptyList(), null, ich))
     }
+
+    @Test
+    fun kennungenZuerstCloudDannUpdater() {
+        assertEquals(listOf("ch.rosenweg4303.IST_ROSENWEG_APP", "ch.rosenweg4303.ROSENWEG_APP"), Aufrufer.KENNUNGEN)
+    }
+
+    /** Ohne <queries> sieht die App die anderen ab Android 11 nicht: jede Kennung muss dort stehen. */
+    @Test
+    fun kennungenStehenImManifest() {
+        val manifest = java.io.File("src/main/AndroidManifest.xml").readText()
+        for (k in Aufrufer.KENNUNGEN) assertTrue(k, manifest.contains("<action android:name=\"$k\" />"))
+    }
 }
 
 class KindTokenCacheTest {

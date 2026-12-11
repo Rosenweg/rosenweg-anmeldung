@@ -17,7 +17,6 @@ import android.widget.TextView
 import android.widget.Toast
 import ch.rosenweg4303.cloud.Rand
 import ch.rosenweg4303.cloud.RosenwegAnmeldeSchirm
-import ch.rosenweg4303.updater.RosenwegUpdater
 import java.io.IOException
 
 /**
@@ -92,19 +91,26 @@ class HauptActivity : Activity() {
         liste.addView(text("Wird geladen …"))
         inhalt.addView(liste)
         inhalt.addView(knopf("Abmelden") { abmeldenFragen() })
-        inhalt.addView(knopf("Nach Updates suchen") { RosenwegUpdater.jetztPruefen(this) })
+        // Play-Fassung: kein Updater (UpdaterBruecke), Google Play aktualisiert
+        if (UpdaterBruecke.VORHANDEN) inhalt.addView(knopf("Nach Updates suchen") { UpdaterBruecke.jetztPruefen(this) })
         ladeListe(liste)
     }
 
     // ─── Liste der Apps ─────────────────────────────────────────────────────
 
-    /** Installierte Rosenweg-Apps ausser dieser (Paket -> Name), erkannt an der Kennung des Updaters. */
+    /**
+     * Installierte Rosenweg-Apps ausser dieser (Paket -> Name), erkannt an ihrer Kennung
+     * ([Aufrufer.KENNUNGEN]): "ist Rosenweg-App" aus cloud (ab 0.15.3, auch Play-Fassungen), dazu
+     * als Rueckfall die Kennung des Updaters fuer Apps mit aelterem cloud.
+     */
     private fun installierteApps(): Map<String, String> {
         val pm = packageManager
         val m = HashMap<String, String>()
-        for (r in pm.queryBroadcastReceivers(Intent("ch.rosenweg4303.ROSENWEG_APP"), 0)) {
-            val p = r.activityInfo.packageName
-            if (!Aufrufer.erlaubt(p, packageName)) continue
+        val pakete = Aufrufer.KENNUNGEN
+            .flatMap { k -> pm.queryBroadcastReceivers(Intent(k), 0).mapNotNull { it.activityInfo?.packageName } }
+            .distinct()
+            .filter { Aufrufer.erlaubt(it, packageName) }
+        for (p in pakete) {
             m[p] = try { pm.getApplicationLabel(pm.getApplicationInfo(p, 0)).toString() } catch (e: Exception) { p }
         }
         return m
