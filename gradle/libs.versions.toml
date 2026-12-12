@@ -3,17 +3,19 @@
 detekt = "1.23.8"
 detektCompose = "0.6.10"
 #Rosenweg (commons-rosenweg)
-rosenwegCloud = "0.15.2"
+rosenwegCloud = "0.16.0"
 #AndroidX
 androidx-work = "2.12.0"
 #Gradle
 gradlePlugins-agp = "9.5.3"
 #build
-app-build-compileSDKVersion = "36"
+app-build-compileSDKVersion = "37"
+# Compose 1.13 / Material3 1.5 / core 1.19 (ueber commons) verlangen mindestens 37.1
+app-build-compileSDKMinor = "2"
 app-build-targetSDK = "36"
 app-build-minimumSDK = "26"
-app-build-javaVersion = "VERSION_17"
-app-build-kotlinJVMTarget = "17"
+app-build-javaVersion = "VERSION_25"
+app-build-kotlinJVMTarget = "25"
 
 [libraries]
 rosenweg-cloud = { module = "ch.rosenweg4303:cloud", version.ref = "rosenwegCloud" }
