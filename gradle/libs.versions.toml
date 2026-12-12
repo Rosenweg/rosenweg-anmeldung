@@ -1,4 +1,6 @@
 [versions]
+#jetbrains
+kotlin = "2.5.0"
 #Detekt
 detekt = "1.23.8"
 detektCompose = "0.6.10"
@@ -24,5 +26,8 @@ junit = { module = "junit:junit", version = "4.13.2" }
 compose-detekt = { module = "io.nlopez.compose.rules:detekt", version.ref = "detektCompose" }
 
 [plugins]
+# Nur auf den Klassenpfad (apply false): AGP 9 nutzt sonst sein eingebautes Kotlin-Gradle-Plugin,
+# das JVM-Target 25 nicht kennt. So gilt die Kotlin-Fassung oben.
+kotlinAndroid = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 android = { id = "com.android.application", version.ref = "gradlePlugins-agp" }
 detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
