@@ -51,7 +51,8 @@ class HauptActivity : Activity() {
     // ─── Zustaende ──────────────────────────────────────────────────────────
 
     private fun sperreFehlt() {
-        inhalt.addView(RosenwegStil.warnkarte(this, "Bitte zuerst eine Bildschirmsperre einrichten (PIN, Muster oder Passwort). " +
+        inhalt.addView(RosenwegStil.warnkarte(this,
+            "Bitte zuerst eine Bildschirmsperre einrichten (PIN, Muster oder Passwort). " +
             "Ohne Sperre meldet diese App nicht an: wer das Handy findet, hätte sonst Zugang zu allen Rosenweg-Apps."))
         inhalt.addView(RosenwegStil.knopf(this, "Bildschirmsperre einrichten") {
             try { startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS)) } catch (e: Exception) { /* egal */ }
@@ -67,7 +68,8 @@ class HauptActivity : Activity() {
                 .putExtra(RosenwegAnmeldeSchirm.EXTRA_ZURUECK_SCHLIESST_APP, true))
             return
         }
-        inhalt.addView(RosenwegStil.text(this, "Einmal anmelden, dann sind alle Rosenweg-Apps auf diesem Handy angemeldet.", unten = 16))
+        inhalt.addView(RosenwegStil.text(this,
+            "Einmal anmelden, dann sind alle Rosenweg-Apps auf diesem Handy angemeldet.", unten = 16))
         inhalt.addView(RosenwegStil.knopf(this, "Anmelden") { schirmGezeigt = false; onResume() })
     }
 
@@ -77,9 +79,21 @@ class HauptActivity : Activity() {
             addView(RosenwegStil.text(context, "Angemeldet als", sp = 14f, leise = true, unten = 2))
             addView(RosenwegStil.text(context, wer, sp = 20f, unten = 2))
             addView(RosenwegStil.text(context, haupt.weg(), sp = 14f, leise = true, unten = 10))
-            addView(RosenwegStil.text(context, "Alle Rosenweg-Apps auf diesem Handy nutzen diese Anmeldung. Abmelden gilt für alle.",
+            addView(RosenwegStil.text(context,
+                "Alle Rosenweg-Apps auf diesem Handy nutzen diese Anmeldung. Abmelden gilt für alle.",
                 sp = 14f, leise = true, unten = 0))
         })
+        if (AkkuAusnahme.erteilt(this)) {
+            AkkuAusnahme.meldungWeg(this)
+        } else {
+            val wo = if (BuildConfig.ROSENWEG_PLAY) {
+                " In der Liste «Alle Apps» wählen und Rosenweg Anmeldung ausnehmen."
+            } else {
+                ""
+            }
+            inhalt.addView(RosenwegStil.warnkarte(this, "Ausnahme vom Akku-Sparen fehlt. ${AkkuAusnahme.WARUM}$wo"))
+            inhalt.addView(RosenwegStil.knopf(this, "Ausnahme erlauben") { AkkuAusnahme.fragen(this) })
+        }
         inhalt.addView(RosenwegStil.ueberschrift(this, "Apps auf diesem Handy"))
         val liste = RosenwegStil.karte(this)
         liste.addView(RosenwegStil.text(this, "Wird geladen …", leise = true, unten = 0))
@@ -87,8 +101,12 @@ class HauptActivity : Activity() {
         inhalt.addView(RosenwegStil.knopf(this, "Abmelden", RosenwegStil.Art.UMRANDET) { abmeldenFragen() })
         // Play-Fassung: kein Updater (UpdaterBruecke), Google Play aktualisiert
         if (UpdaterBruecke.VORHANDEN) {
-            inhalt.addView(RosenwegStil.knopf(this, "Nach Updates suchen", RosenwegStil.Art.TEXT) { UpdaterBruecke.jetztPruefen(this) }
-                .apply { layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(44)).apply { gravity = Gravity.CENTER_HORIZONTAL } })
+            val suchen = RosenwegStil.knopf(this, "Nach Updates suchen", RosenwegStil.Art.TEXT) {
+                UpdaterBruecke.jetztPruefen(this)
+            }
+            suchen.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(KNOPF_HOEHE_DP))
+                .apply { gravity = Gravity.CENTER_HORIZONTAL }
+            inhalt.addView(suchen)
         }
         ladeListe(liste)
     }
@@ -120,7 +138,10 @@ class HauptActivity : Activity() {
             runOnUiThread {
                 if (isFinishing) return@runOnUiThread
                 liste.removeAllViews()
-                if (zeilen.isEmpty()) liste.addView(RosenwegStil.text(this, "Keine weiteren Rosenweg-Apps gefunden.", leise = true, unten = 0))
+                if (zeilen.isEmpty()) {
+                    liste.addView(RosenwegStil.text(this,
+                        "Keine weiteren Rosenweg-Apps gefunden.", leise = true, unten = 0))
+                }
                 zeilen.forEachIndexed { i, z ->
                     if (i > 0) liste.addView(RosenwegStil.trenner(this))
                     liste.addView(zeile(z))
@@ -221,4 +242,8 @@ class HauptActivity : Activity() {
     }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+
+    private companion object {
+        const val KNOPF_HOEHE_DP = 44
+    }
 }

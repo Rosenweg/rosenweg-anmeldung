@@ -5,6 +5,9 @@
     <!-- Rueckfall: Deinstallations-Rueckfrage, wenn Rosenweg Geraet da ist (Plan 2.5, Schicht 3) -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Netz auch im Schlafzustand, wenn eine Rosenweg-App ein Token braucht (AkkuAusnahme.kt).
+         In der Play-Fassung entfernt (src/play/AndroidManifest.xml). -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
     <!-- Berechtigung der Schnittstelle (Provider und Broadcasts): nur Apps mit dem Rosenweg-Schluessel.
          Die Rosenweg-Apps erhalten sie mit <uses-permission> (commons-rosenweg cloud). Eigene statt
