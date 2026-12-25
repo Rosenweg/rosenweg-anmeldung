@@ -1,3 +1,7 @@
+// detekt: Systemdienste und fremde Einstellungs-Seiten scheitern je Hersteller anders - dann eben
+// ohne Frage bzw. Meldung.
+@file:Suppress("TooGenericExceptionCaught")
+
 package ch.rosenweg4303.anmeldung
 
 import android.Manifest
@@ -60,9 +64,11 @@ object AkkuAusnahme {
     fun erinnern(c: Context) {
         try {
             if (erteilt(c) || !HauptAndroid(c).angemeldet()) return
-            if (Build.VERSION.SDK_INT >= 33 && c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
+            if (!darfMelden(c)) return
             val nm = c.getSystemService(NotificationManager::class.java) ?: return
-            nm.createNotificationChannel(NotificationChannel(KANAL, "Akku-Ausnahme", NotificationManager.IMPORTANCE_DEFAULT))
+            nm.createNotificationChannel(
+                NotificationChannel(KANAL, "Akku-Ausnahme", NotificationManager.IMPORTANCE_DEFAULT)
+            )
             val pi = PendingIntent.getActivity(
                 c, MELDUNG_ID, Intent(c, HauptActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
@@ -78,8 +84,11 @@ object AkkuAusnahme {
         }
     }
 
+    private fun darfMelden(c: Context) = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+        c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+
     fun meldungWeg(c: Context) {
-        try { c.getSystemService(NotificationManager::class.java)?.cancel(MELDUNG_ID) } catch (e: Exception) { /* egal */ }
+        c.getSystemService(NotificationManager::class.java)?.cancel(MELDUNG_ID)
     }
 
     const val WARUM = "Im Schlafzustand haben die Rosenweg-Apps sonst keine Anmeldung. Dann kommt zum Beispiel " +
