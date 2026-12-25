@@ -2,6 +2,7 @@ package ch.rosenweg4303.anmeldung
 
 import android.content.Context
 import android.os.Build
+import android.util.Log
 import ch.rosenweg4303.cloud.KartenSitzung
 import ch.rosenweg4303.cloud.RosenwegAnmeldung
 import okhttp3.Credentials
@@ -48,7 +49,13 @@ class ServerHttp(context: Context, private val haupt: HauptAndroid) : ServerApi 
 
     override fun ableiten(paket: String): Abgeleitet {
         val body = JSONObject().put("app", paket).put("geraet_kennung", KartenSitzung.geraetKennung(c))
-        val (s, j) = aufrufen(API, "POST", "/api/apps/sitzung/ableiten", body)
+        val (s, j) = try {
+            aufrufen(API, "POST", "/api/apps/sitzung/ableiten", body)
+        } catch (e: IOException) {
+            // Der Aufrufer sieht nur "netz". Der Grund (Name nicht aufloesbar, Zeit, Verbindung) steht hier
+            Log.w(TAG, "ableiten: ${e.javaClass.simpleName}: ${e.message}")
+            throw e
+        }
         pruefen(s, j)
         val bis = try { Instant.parse(j.getString("zugang_bis")).toEpochMilli() } catch (e: Exception) {
             System.currentTimeMillis() + j.optLong("expires_in", 300) * 1000
@@ -130,6 +137,7 @@ class ServerHttp(context: Context, private val haupt: HauptAndroid) : ServerApi 
     }
 
     companion object {
+        private const val TAG = "AnmeldungServer"
         const val API = "https://rosenweg4303.ch"
         const val ANLAGE = "https://pbx.rosenweg4303.ch"
         const val NEXTCLOUD = "https://nextcloud.rosenweg4303.ch"

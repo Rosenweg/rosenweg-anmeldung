@@ -1,5 +1,6 @@
 package ch.rosenweg4303.anmeldung
 
+import android.app.NotificationManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -15,8 +16,9 @@ class StartEmpfaenger : BroadcastReceiver() {
         val offen = goAsync()
         Thread({
             try {
-                val geraet = Stilllegung.pruefen(c, synchron = true)
-                if (!geraet && i.action == Intent.ACTION_MY_PACKAGE_REPLACED) AkkuAusnahme.erinnern(c)
+                Stilllegung.pruefen(c, synchron = true)
+                // Kanal samt Meldung aus 0.3.0 (Akku-Ausnahme, in 0.3.1 zurueckgenommen) entfernen
+                c.getSystemService(NotificationManager::class.java)?.deleteNotificationChannel("akku")
             } finally {
                 offen.finish()
             }
