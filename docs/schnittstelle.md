@@ -13,7 +13,7 @@ Voraussetzung in der aufrufenden App: `<uses-permission android:name="ch.rosenwe
 
 Fehler: `fehler` (Text für die Person) und `grund`: `geraet_da` (dieses Telefon gehört Rosenweg Gerät, diese App bietet nichts an), `keine_bildschirmsperre`, `nicht_angemeldet`, `zugang_entzogen`, `kein_api_zugang`, `gebremst`, `netz`, `server`, `zeit`. Ein leeres Bundle: Methode unbekannt oder App zu alt.
 
-`netz` im Schlafzustand (Doze): Ohne Ausnahme vom Akku-Sparen hat diese App kein Netz, auch wenn die rufende App selbst welches hat. Auf dem Sperrbildschirm endet Doze erst mit dem Entsperren. Ab 0.3.0 fragt die App nach der Ausnahme (`AkkuAusnahme`).
+`netz` kann auch kommen, wenn die rufende App selbst Netz hat. Beobachtet mit der Rosenweg Uhr, während das Gerät im Schlafzustand (Doze) war. Wann genau das eintritt, etwa beim Klingeln auf dem Sperrbildschirm, ist nicht belegt und wird noch gemessen. Aufrufer versuchen es später nochmals.
 
 Broadcasts `ch.rosenweg4303.anmeldung.ANGEMELDET` und `ABGEMELDET` (Extra `sitzung`), Empfänger brauchen die Berechtigung `ANMELDUNG`. Implizite Broadcasts erreichen nur zur Laufzeit registrierte Empfänger; Apps, die nicht laufen, lesen `zustand` beim Start.
 
