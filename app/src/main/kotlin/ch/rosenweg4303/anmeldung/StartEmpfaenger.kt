@@ -14,7 +14,12 @@ class StartEmpfaenger : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
         val offen = goAsync()
         Thread({
-            try { Stilllegung.pruefen(c, synchron = true) } finally { offen.finish() }
+            try {
+                val geraet = Stilllegung.pruefen(c, synchron = true)
+                if (!geraet && i.action == Intent.ACTION_MY_PACKAGE_REPLACED) AkkuAusnahme.erinnern(c)
+            } finally {
+                offen.finish()
+            }
         }, "anmeldung-start").start()
     }
 }

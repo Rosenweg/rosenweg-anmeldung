@@ -80,6 +80,13 @@ class HauptActivity : Activity() {
             addView(RosenwegStil.text(context, "Alle Rosenweg-Apps auf diesem Handy nutzen diese Anmeldung. Abmelden gilt für alle.",
                 sp = 14f, leise = true, unten = 0))
         })
+        if (AkkuAusnahme.erteilt(this)) {
+            AkkuAusnahme.meldungWeg(this)
+        } else {
+            val wo = if (BuildConfig.ROSENWEG_PLAY) " In der Liste «Alle Apps» wählen und Rosenweg Anmeldung ausnehmen." else ""
+            inhalt.addView(RosenwegStil.warnkarte(this, "Ausnahme vom Akku-Sparen fehlt. ${AkkuAusnahme.WARUM}$wo"))
+            inhalt.addView(RosenwegStil.knopf(this, "Ausnahme erlauben") { AkkuAusnahme.fragen(this) })
+        }
         inhalt.addView(RosenwegStil.ueberschrift(this, "Apps auf diesem Handy"))
         val liste = RosenwegStil.karte(this)
         liste.addView(RosenwegStil.text(this, "Wird geladen …", leise = true, unten = 0))

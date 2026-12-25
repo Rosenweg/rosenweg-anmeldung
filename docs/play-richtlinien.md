@@ -13,6 +13,9 @@ endet der Job mit einer Warnung, das AAB liegt als Artefakt `rosenweg-anmeldung-
   alle Konfigurationen ausgeschlossen. Kein `REQUEST_INSTALL_PACKAGES`, keine Update-Seite, kein Knopf
   „Nach Updates suchen“ (`UpdaterBruecke` in `src/apk` bzw. `src/play`). `src/play/AndroidManifest.xml`
   entfernt das Recht zusätzlich.
+- **`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`**: bei Google Play eingeschränkt, `src/play/AndroidManifest.xml`
+  entfernt es. Der Knopf „Ausnahme erlauben“ öffnet dort nur die Liste des Systems
+  (`ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS`, braucht kein Recht).
 - `BuildConfig.ROSENWEG_PLAY` ist `true`.
 
 Dafür ist `cloud` von 0.14.0 auf 0.15.2 gehoben (ab 0.15.2 ruft cloud den Updater nur per Name auf),

@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.3.0
+
+- Fragt nach der Ausnahme vom Akku-Sparen (Karte „Ausnahme erlauben“, Meldung nach dem Update). Ohne sie hat die App im Schlafzustand kein Netz und gibt den Rosenweg-Apps kein Token: Schlummern und Abstellen der Rosenweg Uhr vom Sperrbildschirm kam so nicht auf den anderen Geräten an.
+
 ## 0.1.1
 
 - Play-Fassung (`-ProsenwegPlay=true`) ohne Rosenweg Updater, cloud 0.15.2.
